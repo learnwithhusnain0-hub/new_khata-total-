@@ -1,0 +1,1369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Canteen Sales, Inventory & Udhar Tracker</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background-color: #fff;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #4b6cb7 0%, #182848 100%);
+            color: white;
+            padding: 25px 30px;
+            text-align: center;
+        }
+        
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+        
+        header h1 i {
+            font-size: 2.2rem;
+        }
+        
+        header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            padding: 25px;
+        }
+        
+        .card {
+            background-color: #fff;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s ease;
+            border-top: 5px solid;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .sales-card {
+            border-top-color: #4CAF50;
+        }
+        
+        .cost-card {
+            border-top-color: #f44336;
+        }
+        
+        .profit-card {
+            border-top-color: #2196F3;
+        }
+        
+        .udhar-card {
+            border-top-color: #FF9800;
+        }
+        
+        .card h3 {
+            font-size: 1.2rem;
+            margin-bottom: 12px;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .card h3 i {
+            font-size: 1.1rem;
+        }
+        
+        .amount {
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin: 10px 0;
+        }
+        
+        .sales-amount {
+            color: #4CAF50;
+        }
+        
+        .cost-amount {
+            color: #f44336;
+        }
+        
+        .profit-amount {
+            color: #2196F3;
+        }
+        
+        .udhar-amount {
+            color: #FF9800;
+        }
+        
+        .card-detail {
+            font-size: 0.9rem;
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        .input-section {
+            padding: 0 25px 25px;
+        }
+        
+        .input-section h2 {
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            color: #333;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .input-group {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .input-group label {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #555;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .input-group label i {
+            color: #4b6cb7;
+        }
+        
+        .input-group input, .input-group select {
+            padding: 14px;
+            border: 2px solid #e1e5eb;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+        
+        .input-group input:focus, .input-group select:focus {
+            border-color: #4b6cb7;
+            outline: none;
+        }
+        
+        .buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 25px;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 14px 25px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary {
+            background-color: #4b6cb7;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: #3a5999;
+        }
+        
+        .btn-secondary {
+            background-color: #f0f2f5;
+            color: #333;
+        }
+        
+        .btn-secondary:hover {
+            background-color: #e1e5eb;
+        }
+        
+        .btn-success {
+            background-color: #4CAF50;
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background-color: #3d8b40;
+        }
+        
+        .btn-warning {
+            background-color: #FF9800;
+            color: white;
+        }
+        
+        .btn-warning:hover {
+            background-color: #e68900;
+        }
+        
+        .tabs {
+            display: flex;
+            border-bottom: 2px solid #eaeaea;
+            margin: 0 25px;
+            overflow-x: auto;
+        }
+        
+        .tab {
+            padding: 15px 25px;
+            background: none;
+            border: none;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #666;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+        
+        .tab:hover {
+            color: #4b6cb7;
+        }
+        
+        .tab.active {
+            color: #4b6cb7;
+            border-bottom: 3px solid #4b6cb7;
+        }
+        
+        .tab-content {
+            padding: 25px;
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .history-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        .history-table th {
+            background-color: #f8f9fa;
+            padding: 15px;
+            text-align: left;
+            font-weight: 700;
+            color: #555;
+            border-bottom: 2px solid #eaeaea;
+        }
+        
+        .history-table td {
+            padding: 15px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .history-table tr:last-child td {
+            border-bottom: none;
+        }
+        
+        .history-table tr:hover {
+            background-color: #f9f9f9;
+        }
+        
+        .entry-type {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        
+        .entry-type.sale {
+            background-color: #e8f5e9;
+            color: #2e7d32;
+        }
+        
+        .entry-type.cost {
+            background-color: #ffebee;
+            color: #c62828;
+        }
+        
+        .entry-type.udhar {
+            background-color: #fff3e0;
+            color: #ef6c00;
+        }
+        
+        .entry-type.udhar-received {
+            background-color: #e8f5e9;
+            color: #2e7d32;
+            border: 1px dashed #2e7d32;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        
+        .status-pending {
+            background-color: #fff3e0;
+            color: #ef6c00;
+        }
+        
+        .status-paid {
+            background-color: #e8f5e9;
+            color: #2e7d32;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .action-btn {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 5px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.2s;
+        }
+        
+        .receive-btn {
+            background-color: #4CAF50;
+            color: white;
+        }
+        
+        .receive-btn:hover {
+            background-color: #3d8b40;
+        }
+        
+        .delete-btn {
+            background-color: #f44336;
+            color: white;
+        }
+        
+        .delete-btn:hover {
+            background-color: #d32f2f;
+        }
+        
+        .empty-history {
+            text-align: center;
+            padding: 40px;
+            color: #888;
+            font-style: italic;
+        }
+        
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: #777;
+            font-size: 0.9rem;
+            border-top: 1px solid #eee;
+            background-color: #f9f9f9;
+        }
+        
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px 0;
+            border-top: 2px solid #eee;
+            font-weight: 600;
+            margin-top: 10px;
+        }
+        
+        .customer-name {
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .highlight {
+            background-color: #f0f7ff;
+        }
+        
+        @media (max-width: 992px) {
+            .dashboard {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        
+        @media (max-width: 576px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+            
+            header h1 {
+                font-size: 2rem;
+            }
+            
+            .amount {
+                font-size: 1.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-store"></i> Canteen Sales, Inventory & Udhar Tracker</h1>
+            <p>Track your sales, inventory costs, udhar (credit) and calculate total profit in one place</p>
+        </header>
+        
+        <div class="dashboard">
+            <div class="card sales-card">
+                <h3><i class="fas fa-chart-line"></i> Total Sales</h3>
+                <div class="amount sales-amount" id="totalSales">Rs 0</div>
+                <div class="card-detail">(Including received udhar)</div>
+            </div>
+            
+            <div class="card cost-card">
+                <h3><i class="fas fa-shopping-cart"></i> Total Inventory Cost</h3>
+                <div class="amount cost-amount" id="totalCost">Rs 0</div>
+                <div class="card-detail">Cost of purchased inventory</div>
+            </div>
+            
+            <div class="card profit-card">
+                <h3><i class="fas fa-coins"></i> Total Profit</h3>
+                <div class="amount profit-amount" id="totalProfit">Rs 0</div>
+                <div class="card-detail">Sales - Cost - Pending Udhar</div>
+            </div>
+            
+            <div class="card udhar-card">
+                <h3><i class="fas fa-hand-holding-usd"></i> Udhar (Credit)</h3>
+                <div class="amount udhar-amount" id="totalUdhar">Rs 0</div>
+                <div class="card-detail" id="udharDetail">Rs 0 pending, Rs 0 received</div>
+            </div>
+        </div>
+        
+        <div class="tabs">
+            <button class="tab active" data-tab="add-entry"><i class="fas fa-plus-circle"></i> Add Entry</button>
+            <button class="tab" data-tab="udhar-management"><i class="fas fa-hand-holding-usd"></i> Udhar Management</button>
+            <button class="tab" data-tab="history"><i class="fas fa-history"></i> All History</button>
+        </div>
+        
+        <div class="tab-content active" id="add-entry">
+            <div class="input-section">
+                <h2><i class="fas fa-plus-circle"></i> Add New Entry</h2>
+                
+                <div class="form-row">
+                    <div class="input-group">
+                        <label for="entryType"><i class="fas fa-tag"></i> Entry Type</label>
+                        <select id="entryType" class="entry-type">
+                            <option value="sale">Sale (Cash)</option>
+                            <option value="udhar">Udhar (Credit Sale)</option>
+                            <option value="cost">Inventory Cost</option>
+                            <option value="udhar-received">Udhar Received</option>
+                        </select>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="amount"><i class="fas fa-money-bill-wave"></i> Amount (Rs)</label>
+                        <input type="number" id="amount" placeholder="Enter amount in Rupees" min="0" step="0.01">
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="input-group">
+                        <label for="description"><i class="fas fa-file-alt"></i> Description</label>
+                        <input type="text" id="description" placeholder="e.g., Samosas sold, Grocery purchased">
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="customerName"><i class="fas fa-user"></i> Customer Name (for Udhar)</label>
+                        <input type="text" id="customerName" placeholder="Enter customer name for udhar">
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="input-group">
+                        <label for="date"><i class="fas fa-calendar-alt"></i> Date</label>
+                        <input type="date" id="date">
+                    </div>
+                </div>
+                
+                <div class="buttons">
+                    <button class="btn btn-primary" id="addEntry">
+                        <i class="fas fa-plus"></i> Add Entry
+                    </button>
+                    <button class="btn btn-success" id="calculateTotals">
+                        <i class="fas fa-calculator"></i> Calculate Totals
+                    </button>
+                    <button class="btn btn-secondary" id="resetAll">
+                        <i class="fas fa-redo"></i> Reset All
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="tab-content" id="udhar-management">
+            <h2><i class="fas fa-hand-holding-usd"></i> Udhar Management</h2>
+            <p style="margin-bottom: 20px; color: #666;">View and manage all udhar (credit) transactions</p>
+            
+            <div class="udhar-summary">
+                <div class="card" style="margin-bottom: 25px;">
+                    <h3><i class="fas fa-chart-pie"></i> Udhar Summary</h3>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 15px;">
+                        <div>
+                            <h4>Total Udhar Given</h4>
+                            <div class="amount udhar-amount" id="totalUdharGiven">Rs 0</div>
+                        </div>
+                        <div>
+                            <h4>Pending Udhar</h4>
+                            <div class="amount udhar-amount" id="pendingUdhar">Rs 0</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <h3 style="margin-bottom: 15px;">Pending Udhar</h3>
+            <table class="history-table" id="pendingUdharTable">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Customer</th>
+                        <th>Description</th>
+                        <th>Amount (Rs)</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="pendingUdharBody">
+                    <!-- Pending udhar rows will be added here -->
+                </tbody>
+            </table>
+            <div class="empty-history" id="emptyPendingUdhar">No pending udhar. All udhar has been received.</div>
+            
+            <h3 style="margin-top: 30px; margin-bottom: 15px;">Received Udhar</h3>
+            <table class="history-table" id="receivedUdharTable">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Customer</th>
+                        <th>Description</th>
+                        <th>Amount (Rs)</th>
+                        <th>Received Date</th>
+                    </tr>
+                </thead>
+                <tbody id="receivedUdharBody">
+                    <!-- Received udhar rows will be added here -->
+                </tbody>
+            </table>
+            <div class="empty-history" id="emptyReceivedUdhar">No udhar has been received yet.</div>
+        </div>
+        
+        <div class="tab-content" id="history">
+            <h2><i class="fas fa-history"></i> All Entries History</h2>
+            <p style="margin-bottom: 20px; color: #666;">View all transactions including sales, costs, and udhar</p>
+            
+            <table class="history-table" id="historyTable">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Type</th>
+                        <th>Description</th>
+                        <th>Customer</th>
+                        <th>Amount (Rs)</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="historyBody">
+                    <!-- History rows will be added here -->
+                </tbody>
+            </table>
+            <div class="empty-history" id="emptyHistory">No entries yet. Add your first entry above.</div>
+            
+            <div class="summary-row">
+                <div>Total Sales (Including Received Udhar): <span class="amount sales-amount" id="historyTotalSales">Rs 0</span></div>
+                <div>Total Inventory Cost: <span class="amount cost-amount" id="historyTotalCost">Rs 0</span></div>
+                <div>Total Profit: <span class="amount profit-amount" id="historyTotalProfit">Rs 0</span></div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>Canteen Sales, Inventory & Udhar Tracker &copy; 2023 | Designed for easy management of canteen finances</p>
+        </div>
+    </div>
+
+    <script>
+        // DOM Elements
+        const entryType = document.getElementById('entryType');
+        const amountInput = document.getElementById('amount');
+        const descriptionInput = document.getElementById('description');
+        const customerNameInput = document.getElementById('customerName');
+        const dateInput = document.getElementById('date');
+        const addEntryBtn = document.getElementById('addEntry');
+        const calculateTotalsBtn = document.getElementById('calculateTotals');
+        const resetAllBtn = document.getElementById('resetAll');
+        const totalSalesEl = document.getElementById('totalSales');
+        const totalCostEl = document.getElementById('totalCost');
+        const totalProfitEl = document.getElementById('totalProfit');
+        const totalUdharEl = document.getElementById('totalUdhar');
+        const udharDetailEl = document.getElementById('udharDetail');
+        const totalUdharGivenEl = document.getElementById('totalUdharGiven');
+        const pendingUdharEl = document.getElementById('pendingUdhar');
+        
+        // Tab elements
+        const tabs = document.querySelectorAll('.tab');
+        const tabContents = document.querySelectorAll('.tab-content');
+        
+        // History tables
+        const historyBody = document.getElementById('historyBody');
+        const pendingUdharBody = document.getElementById('pendingUdharBody');
+        const receivedUdharBody = document.getElementById('receivedUdharBody');
+        const historyTable = document.getElementById('historyTable');
+        const pendingUdharTable = document.getElementById('pendingUdharTable');
+        const receivedUdharTable = document.getElementById('receivedUdharTable');
+        const emptyHistory = document.getElementById('emptyHistory');
+        const emptyPendingUdhar = document.getElementById('emptyPendingUdhar');
+        const emptyReceivedUdhar = document.getElementById('emptyReceivedUdhar');
+        
+        // Set today's date as default
+        const today = new Date().toISOString().split('T')[0];
+        dateInput.value = today;
+        
+        // Initialize entries from localStorage or empty array
+        let entries = JSON.parse(localStorage.getItem('canteenEntries')) || [];
+        
+        // Initialize totals
+        let totalSales = 0;
+        let totalCost = 0;
+        let totalUdharGiven = 0;
+        let pendingUdhar = 0;
+        let receivedUdhar = 0;
+        let totalProfit = 0;
+        
+        // Tab switching functionality
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                const tabId = tab.getAttribute('data-tab');
+                
+                // Update active tab
+                tabs.forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                
+                // Show active tab content
+                tabContents.forEach(content => {
+                    content.classList.remove('active');
+                    if (content.id === tabId) {
+                        content.classList.add('active');
+                    }
+                });
+                
+                // If udhar management tab is clicked, refresh udhar tables
+                if (tabId === 'udhar-management') {
+                    renderUdharTables();
+                }
+            });
+        });
+        
+        // Update customer name field based on entry type
+        entryType.addEventListener('change', function() {
+            const type = this.value;
+            if (type === 'udhar') {
+                customerNameInput.placeholder = "Enter customer name *";
+                customerNameInput.required = true;
+            } else if (type === 'udhar-received') {
+                customerNameInput.placeholder = "Enter customer name to mark udhar as received";
+                customerNameInput.required = true;
+            } else {
+                customerNameInput.placeholder = "Enter customer name (optional)";
+                customerNameInput.required = false;
+            }
+        });
+        
+        // Update the display of totals
+        function updateTotalsDisplay() {
+            totalSalesEl.textContent = `Rs ${totalSales.toFixed(2)}`;
+            totalCostEl.textContent = `Rs ${totalCost.toFixed(2)}`;
+            totalProfitEl.textContent = `Rs ${totalProfit.toFixed(2)}`;
+            totalUdharEl.textContent = `Rs ${totalUdharGiven.toFixed(2)}`;
+            udharDetailEl.textContent = `Rs ${pendingUdhar.toFixed(2)} pending, Rs ${receivedUdhar.toFixed(2)} received`;
+            
+            // Update udhar management summary
+            totalUdharGivenEl.textContent = `Rs ${totalUdharGiven.toFixed(2)}`;
+            pendingUdharEl.textContent = `Rs ${pendingUdhar.toFixed(2)}`;
+            
+            // Update history summary
+            document.getElementById('historyTotalSales').textContent = `Rs ${totalSales.toFixed(2)}`;
+            document.getElementById('historyTotalCost').textContent = `Rs ${totalCost.toFixed(2)}`;
+            document.getElementById('historyTotalProfit').textContent = `Rs ${totalProfit.toFixed(2)}`;
+        }
+        
+        // Calculate totals from entries
+        function calculateTotals() {
+            totalSales = 0;
+            totalCost = 0;
+            totalUdharGiven = 0;
+            pendingUdhar = 0;
+            receivedUdhar = 0;
+            
+            entries.forEach(entry => {
+                if (entry.type === 'sale') {
+                    totalSales += parseFloat(entry.amount);
+                } else if (entry.type === 'udhar') {
+                    totalUdharGiven += parseFloat(entry.amount);
+                    if (entry.status === 'pending') {
+                        pendingUdhar += parseFloat(entry.amount);
+                    } else if (entry.status === 'received') {
+                        receivedUdhar += parseFloat(entry.amount);
+                        totalSales += parseFloat(entry.amount); // Received udhar counts as sales
+                    }
+                } else if (entry.type === 'udhar-received') {
+                    // udhar-received entries are handled when processing udhar entries
+                } else if (entry.type === 'cost') {
+                    totalCost += parseFloat(entry.amount);
+                }
+            });
+            
+            totalProfit = totalSales - totalCost - pendingUdhar;
+            
+            updateTotalsDisplay();
+            saveToLocalStorage();
+        }
+        
+        // Render history table
+        function renderHistory() {
+            if (entries.length === 0) {
+                historyTable.style.display = 'none';
+                emptyHistory.style.display = 'block';
+                return;
+            }
+            
+            historyTable.style.display = 'table';
+            emptyHistory.style.display = 'none';
+            
+            historyBody.innerHTML = '';
+            
+            // Sort entries by date (newest first)
+            const sortedEntries = [...entries].sort((a, b) => new Date(b.date) - new Date(a.date));
+            
+            sortedEntries.forEach((entry, index) => {
+                const row = document.createElement('tr');
+                
+                // Format date
+                const dateObj = new Date(entry.date);
+                const formattedDate = dateObj.toLocaleDateString('en-US', {
+                    year: 'numeric',
+                    month: 'short',
+                    day: 'numeric'
+                });
+                
+                // Determine type class and text
+                let typeClass = entry.type;
+                let typeText = '';
+                
+                if (entry.type === 'sale') {
+                    typeText = 'Sale (Cash)';
+                } else if (entry.type === 'udhar') {
+                    typeText = 'Udhar Sale';
+                } else if (entry.type === 'udhar-received') {
+                    typeText = 'Udhar Received';
+                    typeClass = 'udhar-received';
+                } else if (entry.type === 'cost') {
+                    typeText = 'Inventory Cost';
+                }
+                
+                // Status badge
+                let statusBadge = '';
+                if (entry.type === 'udhar') {
+                    if (entry.status === 'pending') {
+                        statusBadge = '<span class="status-badge status-pending">Pending</span>';
+                    } else if (entry.status === 'received') {
+                        statusBadge = '<span class="status-badge status-paid">Received</span>';
+                    }
+                } else if (entry.type === 'udhar-received') {
+                    statusBadge = '<span class="status-badge status-paid">Received</span>';
+                }
+                
+                // Action buttons
+                let actionButtons = '';
+                if (entry.type === 'udhar' && entry.status === 'pending') {
+                    actionButtons = `
+                        <div class="action-buttons">
+                            <button class="action-btn receive-btn" data-index="${index}">
+                                <i class="fas fa-check"></i> Receive
+                            </button>
+                            <button class="action-btn delete-btn" data-index="${index}">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    `;
+                } else if (entry.type === 'udhar-received') {
+                    actionButtons = `
+                        <button class="action-btn delete-btn" data-index="${index}">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    `;
+                } else {
+                    actionButtons = `
+                        <button class="action-btn delete-btn" data-index="${index}">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    `;
+                }
+                
+                row.innerHTML = `
+                    <td>${formattedDate}</td>
+                    <td><span class="entry-type ${typeClass}">${typeText}</span></td>
+                    <td>${entry.description}</td>
+                    <td><span class="customer-name">${entry.customerName || '-'}</span></td>
+                    <td><strong>Rs ${parseFloat(entry.amount).toFixed(2)}</strong></td>
+                    <td>${statusBadge}</td>
+                    <td>${actionButtons}</td>
+                `;
+                
+                // Highlight pending udhar rows
+                if (entry.type === 'udhar' && entry.status === 'pending') {
+                    row.classList.add('highlight');
+                }
+                
+                historyBody.appendChild(row);
+            });
+            
+            // Add event listeners to action buttons
+            document.querySelectorAll('.receive-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const index = parseInt(this.getAttribute('data-index'));
+                    receiveUdhar(index);
+                });
+            });
+            
+            document.querySelectorAll('.delete-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const index = parseInt(this.getAttribute('data-index'));
+                    deleteEntry(index);
+                });
+            });
+        }
+        
+        // Render udhar tables
+        function renderUdharTables() {
+            // Filter udhar entries
+            const udharEntries = entries.filter(entry => entry.type === 'udhar');
+            const pendingUdharEntries = udharEntries.filter(entry => entry.status === 'pending');
+            const receivedUdharEntries = udharEntries.filter(entry => entry.status === 'received');
+            
+            // Render pending udhar table
+            if (pendingUdharEntries.length === 0) {
+                pendingUdharTable.style.display = 'none';
+                emptyPendingUdhar.style.display = 'block';
+            } else {
+                pendingUdharTable.style.display = 'table';
+                emptyPendingUdhar.style.display = 'none';
+                
+                pendingUdharBody.innerHTML = '';
+                
+                pendingUdharEntries.forEach((entry, index) => {
+                    const row = document.createElement('tr');
+                    
+                    // Format date
+                    const dateObj = new Date(entry.date);
+                    const formattedDate = dateObj.toLocaleDateString('en-US', {
+                        year: 'numeric',
+                        month: 'short',
+                        day: 'numeric'
+                    });
+                    
+                    row.innerHTML = `
+                        <td>${formattedDate}</td>
+                        <td><span class="customer-name">${entry.customerName || 'Unknown'}</span></td>
+                        <td>${entry.description}</td>
+                        <td><strong>Rs ${parseFloat(entry.amount).toFixed(2)}</strong></td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="action-btn receive-btn" data-index="${getOriginalIndex(entry)}">
+                                    <i class="fas fa-check"></i> Mark as Received
+                                </button>
+                            </div>
+                        </td>
+                    `;
+                    
+                    pendingUdharBody.appendChild(row);
+                });
+                
+                // Add event listeners to receive buttons
+                document.querySelectorAll('#pendingUdharBody .receive-btn').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const index = parseInt(this.getAttribute('data-index'));
+                        receiveUdhar(index);
+                    });
+                });
+            }
+            
+            // Render received udhar table
+            if (receivedUdharEntries.length === 0) {
+                receivedUdharTable.style.display = 'none';
+                emptyReceivedUdhar.style.display = 'block';
+            } else {
+                receivedUdharTable.style.display = 'table';
+                emptyReceivedUdhar.style.display = 'none';
+                
+                receivedUdharBody.innerHTML = '';
+                
+                receivedUdharEntries.forEach((entry, index) => {
+                    const row = document.createElement('tr');
+                    
+                    // Format date
+                    const dateObj = new Date(entry.date);
+                    const formattedDate = dateObj.toLocaleDateString('en-US', {
+                        year: 'numeric',
+                        month: 'short',
+                        day: 'numeric'
+                    });
+                    
+                    // Find receive date (if any udhar-received entry exists for this)
+                    let receiveDate = '-';
+                    const receiveEntry = entries.find(e => 
+                        e.type === 'udhar-received' && 
+                        e.linkedUdharId === entry.id
+                    );
+                    
+                    if (receiveEntry) {
+                        const receiveDateObj = new Date(receiveEntry.date);
+                        receiveDate = receiveDateObj.toLocaleDateString('en-US', {
+                            year: 'numeric',
+                            month: 'short',
+                            day: 'numeric'
+                        });
+                    }
+                    
+                    row.innerHTML = `
+                        <td>${formattedDate}</td>
+                        <td><span class="customer-name">${entry.customerName || 'Unknown'}</span></td>
+                        <td>${entry.description}</td>
+                        <td><strong>Rs ${parseFloat(entry.amount).toFixed(2)}</strong></td>
+                        <td>${receiveDate}</td>
+                    `;
+                    
+                    receivedUdharBody.appendChild(row);
+                });
+            }
+        }
+        
+        // Get original index of an entry
+        function getOriginalIndex(entry) {
+            for (let i = 0; i < entries.length; i++) {
+                if (entries[i] === entry) {
+                    return i;
+                }
+            }
+            return -1;
+        }
+        
+        // Generate unique ID
+        function generateId() {
+            return '_' + Math.random().toString(36).substr(2, 9);
+        }
+        
+        // Add new entry
+        function addEntry() {
+            const type = entryType.value;
+            const amount = parseFloat(amountInput.value);
+            const description = descriptionInput.value.trim();
+            const customerName = customerNameInput.value.trim();
+            const date = dateInput.value;
+            
+            // Validation
+            if (!amount || amount <= 0) {
+                alert('Please enter a valid amount');
+                amountInput.focus();
+                return;
+            }
+            
+            if (!description) {
+                alert('Please enter a description');
+                descriptionInput.focus();
+                return;
+            }
+            
+            if (!date) {
+                alert('Please select a date');
+                dateInput.focus();
+                return;
+            }
+            
+            // Additional validation for udhar
+            if (type === 'udhar' && !customerName) {
+                alert('Please enter customer name for udhar entry');
+                customerNameInput.focus();
+                return;
+            }
+            
+            // Additional validation for udhar-received
+            if (type === 'udhar-received') {
+                if (!customerName) {
+                    alert('Please enter customer name to mark udhar as received');
+                    customerNameInput.focus();
+                    return;
+                }
+                
+                // Find pending udhar for this customer
+                const pendingUdharEntries = entries.filter(entry => 
+                    entry.type === 'udhar' && 
+                    entry.status === 'pending' &&
+                    entry.customerName.toLowerCase() === customerName.toLowerCase()
+                );
+                
+                if (pendingUdharEntries.length === 0) {
+                    alert(`No pending udhar found for customer: ${customerName}`);
+                    customerNameInput.focus();
+                    return;
+                }
+                
+                // Calculate total pending amount for this customer
+                const totalPending = pendingUdharEntries.reduce((sum, entry) => sum + parseFloat(entry.amount), 0);
+                
+                if (amount > totalPending) {
+                    alert(`Amount (Rs ${amount}) exceeds total pending udhar (Rs ${totalPending}) for ${customerName}`);
+                    amountInput.focus();
+                    return;
+                }
+                
+                // Mark udhar entries as received (starting from oldest)
+                let remainingAmount = amount;
+                for (let i = 0; i < entries.length && remainingAmount > 0; i++) {
+                    if (entries[i].type === 'udhar' && 
+                        entries[i].status === 'pending' &&
+                        entries[i].customerName.toLowerCase() === customerName.toLowerCase()) {
+                        
+                        const udharAmount = parseFloat(entries[i].amount);
+                        
+                        if (udharAmount <= remainingAmount) {
+                            // Mark entire udhar as received
+                            entries[i].status = 'received';
+                            entries[i].receivedDate = date;
+                            remainingAmount -= udharAmount;
+                            
+                            // Add a udhar-received entry for tracking
+                            entries.push({
+                                id: generateId(),
+                                type: 'udhar-received',
+                                amount: udharAmount,
+                                description: `Udhar received: ${entries[i].description}`,
+                                customerName: customerName,
+                                date: date,
+                                linkedUdharId: entries[i].id,
+                                originalAmount: udharAmount
+                            });
+                        } else {
+                            // Partial payment - create a new udhar entry for remaining amount
+                            const receivedAmount = remainingAmount;
+                            const remainingUdhar = udharAmount - receivedAmount;
+                            
+                            // Update original udhar to received for partial amount
+                            entries[i].amount = receivedAmount;
+                            entries[i].status = 'received';
+                            entries[i].receivedDate = date;
+                            
+                            // Add udhar-received entry
+                            entries.push({
+                                id: generateId(),
+                                type: 'udhar-received',
+                                amount: receivedAmount,
+                                description: `Udhar received (partial): ${entries[i].description}`,
+                                customerName: customerName,
+                                date: date,
+                                linkedUdharId: entries[i].id,
+                                originalAmount: udharAmount
+                            });
+                            
+                            // Create new udhar entry for remaining amount
+                            entries.push({
+                                id: generateId(),
+                                type: 'udhar',
+                                amount: remainingUdhar,
+                                description: entries[i].description + ' (remaining)',
+                                customerName: customerName,
+                                date: entries[i].date,
+                                status: 'pending'
+                            });
+                            
+                            remainingAmount = 0;
+                        }
+                    }
+                }
+                
+                // Clear inputs
+                amountInput.value = '';
+                descriptionInput.value = '';
+                customerNameInput.value = '';
+                dateInput.value = today;
+                entryType.value = 'sale';
+                
+                // Update totals and render
+                calculateTotals();
+                renderHistory();
+                renderUdharTables();
+                
+                // Show success message
+                showNotification(`Udhar received successfully from ${customerName}!`, 'success');
+                return;
+            }
+            
+            // Create entry object
+            const entry = {
+                id: generateId(),
+                type,
+                amount,
+                description,
+                customerName: type === 'udhar' ? customerName : (customerName || ''),
+                date,
+                status: type === 'udhar' ? 'pending' : 'n/a'
+            };
+            
+            // Add to entries array
+            entries.push(entry);
+            
+            // Clear inputs
+            amountInput.value = '';
+            descriptionInput.value = '';
+            customerNameInput.value = '';
+            dateInput.value = today;
+            entryType.value = 'sale';
+            
+            // Update totals and render
+            calculateTotals();
+            renderHistory();
+            renderUdharTables();
+            
+            // Show success message
+            const typeNames = {
+                'sale': 'Sale',
+                'udhar': 'Udhar',
+                'cost': 'Inventory Cost'
+            };
+            showNotification(`${typeNames[type]} entry added successfully!`, 'success');
+        }
+        
+        // Receive udhar
+        function receiveUdhar(index) {
+            const entry = entries[index];
+            
+            if (entry.type !== 'udhar' || entry.status !== 'pending') {
+                alert('This entry is not a pending udhar');
+                return;
+            }
+            
+            const receiveAmount = parseFloat(prompt(`Enter amount received from ${entry.customerName} (max: Rs ${entry.amount}):`, entry.amount));
+            
+            if (!receiveAmount || receiveAmount <= 0 || receiveAmount > parseFloat(entry.amount)) {
+                alert('Please enter a valid amount');
+                return;
+            }
+            
+            // Mark as received
+            entry.status = 'received';
+            entry.receivedDate = today;
+            
+            // If partial payment, create new udhar entry for remaining amount
+            if (receiveAmount < parseFloat(entry.amount)) {
+                const remainingAmount = parseFloat(entry.amount) - receiveAmount;
+                entry.amount = receiveAmount;
+                
+                // Create new udhar entry for remaining amount
+                entries.push({
+                    id: generateId(),
+                    type: 'udhar',
+                    amount: remainingAmount,
+                    description: entry.description + ' (remaining)',
+                    customerName: entry.customerName,
+                    date: entry.date,
+                    status: 'pending'
+                });
+            }
+            
+            // Add a udhar-received entry for tracking
+            entries.push({
+                id: generateId(),
+                type: 'udhar-received',
+                amount: receiveAmount,
+                description: `Udhar received: ${entry.description}`,
+                customerName: entry.customerName,
+                date: today,
+                linkedUdharId: entry.id,
+                originalAmount: parseFloat(entry.amount) + (receiveAmount < parseFloat(entry.amount) ? remainingAmount : 0)
+            });
+            
+            // Update totals and render
+            calculateTotals();
+            renderHistory();
+            renderUdharTables();
+            
+            // Show success message
+            showNotification(`Udhar of Rs ${receiveAmount} received from ${entry.customerName}!`, 'success');
+        }
+        
+        // Delete entry
+        function deleteEntry(index) {
+            if (confirm('Are you sure you want to delete this entry?')) {
+                entries.splice(index, 1);
+                calculateTotals();
+                renderHistory();
+                renderUdharTables();
+                showNotification(`Entry deleted successfully!`, 'warning');
+            }
+        }
+        
+        // Reset all data
+        function resetAll() {
+            if (confirm('Are you sure you want to reset all data? This action cannot be undone.')) {
+                entries = [];
+                localStorage.removeItem('canteenEntries');
+                calculateTotals();
+                renderHistory();
+                renderUdharTables();
+                showNotification('All data has been reset!', 'info');
+            }
+        }
+        
+        // Save to localStorage
+        function saveToLocalStorage() {
+            localStorage.setItem('canteenEntries', JSON.stringify(entries));
+        }
+        
+        // Show notification
+        function showNotification(message, type) {
+            // Remove any existing notifications
+            const existingNotification = document.querySelector('.notification');
+            if (existingNotification) {
+                existingNotification.remove();
+            }
+            
+            // Create notification element
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.textContent = message;
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                padding: 15px 25px;
+                border-radius: 8px;
+                color: white;
+                font-weight: 600;
+                z-index: 1000;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+                animation: slideIn 0.3s ease;
+            `;
+            
+            // Set background color based on type
+            if (type === 'success') {
+                notification.style.backgroundColor = '#4CAF50';
+            } else if (type === 'warning') {
+                notification.style.backgroundColor = '#ff9800';
+            } else {
+                notification.style.backgroundColor = '#2196F3';
+            }
+            
+            // Add to DOM
+            document.body.appendChild(notification);
+            
+            // Remove after 3 seconds
+            setTimeout(() => {
+                notification.style.animation = 'slideOut 0.3s ease';
+                setTimeout(() => notification.remove(), 300);
+            }, 3000);
+        }
+        
+        // Add CSS for notification animations
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideIn {
+                from { transform: translateX(100%); opacity: 0; }
+                to { transform: translateX(0); opacity: 1; }
+            }
+            
+            @keyframes slideOut {
+                from { transform: translateX(0); opacity: 1; }
+                to { transform: translateX(100%); opacity: 0; }
+            }
+        `;
+        document.head.appendChild(style);
+        
+        // Event Listeners
+        addEntryBtn.addEventListener('click', addEntry);
+        calculateTotalsBtn.addEventListener('click', calculateTotals);
+        resetAllBtn.addEventListener('click', resetAll);
+        
+        // Allow pressing Enter to add entry
+        amountInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') addEntry();
+        });
+        
+        descriptionInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') addEntry();
+        });
+        
+        customerNameInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') addEntry();
+        });
+        
+        // Initial calculation and render
+        calculateTotals();
+        renderHistory();
+        renderUdharTables();
+        
+        // Show welcome message
+        window.addEventListener('load', function() {
+            setTimeout(() => {
+                if (entries.length === 0) {
+                    showNotification('Welcome! Add your first sale, udhar or inventory cost to get started.', 'info');
+                }
+            }, 1000);
+        });
+    </script>
+</body>
+</html>
